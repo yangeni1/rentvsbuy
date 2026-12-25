@@ -83,6 +83,26 @@ class Property(models.Model):
         ordering = ['-created_at']
         verbose_name = 'Объект недвижимости'
         verbose_name_plural = 'Объекты недвижимости'
+        constraints = [
+            models.CheckConstraint(check=models.Q(price__gte=100_000), name='property_price_min'),
+            models.CheckConstraint(check=models.Q(area__gt=0), name='property_area_positive'),
+            models.CheckConstraint(
+                check=models.Q(expected_appreciation__gte=-50, expected_appreciation__lte=50),
+                name='property_appreciation_range',
+            ),
+            models.CheckConstraint(
+                check=models.Q(property_tax_rate__gte=0, property_tax_rate__lte=10),
+                name='property_tax_rate_range',
+            ),
+            models.CheckConstraint(
+                check=models.Q(maintenance_rate__gte=0, maintenance_rate__lte=20),
+                name='property_maintenance_rate_range',
+            ),
+            models.CheckConstraint(
+                check=models.Q(transaction_costs_rate__gte=0, transaction_costs_rate__lte=20),
+                name='property_transaction_costs_range',
+            ),
+        ]
 
     def __str__(self):
         return f'{self.title}, {self.city}'
@@ -127,6 +147,17 @@ class Mortgage(models.Model):
         ordering = ['-created_at']
         verbose_name = 'Ипотека'
         verbose_name_plural = 'Ипотеки'
+        constraints = [
+            models.CheckConstraint(check=models.Q(down_payment__gte=0), name='mortgage_down_payment_min'),
+            models.CheckConstraint(
+                check=models.Q(annual_rate__gte=0, annual_rate__lte=100),
+                name='mortgage_rate_range',
+            ),
+            models.CheckConstraint(
+                check=models.Q(term_years__gte=1, term_years__lte=40),
+                name='mortgage_term_range',
+            ),
+        ]
 
     def __str__(self):
         return f'Ипотека на {self.property.title}'
@@ -247,6 +278,18 @@ class RentScenario(models.Model):
         ordering = ['-created_at']
         verbose_name = 'Сценарий аренды'
         verbose_name_plural = 'Сценарии аренды'
+        constraints = [
+            models.CheckConstraint(check=models.Q(monthly_rent__gte=1_000), name='rent_monthly_min'),
+            models.CheckConstraint(check=models.Q(monthly_income__gt=0), name='rent_income_positive'),
+            models.CheckConstraint(
+                check=models.Q(horizon_years__gte=1, horizon_years__lte=40),
+                name='rent_horizon_range',
+            ),
+            models.CheckConstraint(
+                check=models.Q(utilities_rented__gte=0, utilities_owned__gte=0),
+                name='rent_utilities_non_negative',
+            ),
+        ]
 
     def __str__(self):
         return f'Аренда {self.property.city} за {self.monthly_rent:,.0f} ₽/мес'

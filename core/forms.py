@@ -44,18 +44,6 @@ class PropertyForm(BootstrapFormMixin, forms.ModelForm):
         self.fields['expected_appreciation'].widget.attrs.update({'step': '0.1'})
         self.fields['cadastral_value'].widget.attrs.update({'step': '1000'})
 
-    def clean_price(self):
-        price = self.cleaned_data['price']
-        if price <= 0:
-            raise forms.ValidationError('Цена должна быть больше нуля.')
-        return price
-
-    def clean_area(self):
-        area = self.cleaned_data['area']
-        if area <= 0:
-            raise forms.ValidationError('Площадь должна быть больше нуля.')
-        return area
-
 
 class MortgageForm(BootstrapFormMixin, forms.ModelForm):
     class Meta:
@@ -77,23 +65,9 @@ class MortgageForm(BootstrapFormMixin, forms.ModelForm):
 
     def clean_down_payment(self):
         down_payment = self.cleaned_data['down_payment']
-        if down_payment < 0:
-            raise forms.ValidationError('Взнос не может быть отрицательным.')
         if self.property is not None and down_payment >= self.property.price:
             raise forms.ValidationError('Взнос должен быть меньше цены объекта.')
         return down_payment
-
-    def clean_annual_rate(self):
-        rate = self.cleaned_data['annual_rate']
-        if not 0 <= rate <= 100:
-            raise forms.ValidationError('Ставка должна быть от 0 до 100%.')
-        return rate
-
-    def clean_term_years(self):
-        term = self.cleaned_data['term_years']
-        if not 1 <= term <= 40:
-            raise forms.ValidationError('Срок должен быть от 1 до 40 лет.')
-        return term
 
 
 class RentScenarioForm(BootstrapFormMixin, forms.ModelForm):
@@ -124,35 +98,3 @@ class RentScenarioForm(BootstrapFormMixin, forms.ModelForm):
                      'expenses_growth_rate', 'investment_return', 'inflation'):
             self.fields[name].widget.attrs.update({'step': '0.1'})
         self.fields['horizon_years'].widget.attrs.update({'min': '1', 'max': '40'})
-
-    def clean(self):
-        cleaned = super().clean()
-        income = cleaned.get('monthly_income')
-        expenses = cleaned.get('monthly_expenses')
-        rent = cleaned.get('monthly_rent')
-        utilities = cleaned.get('utilities_rented')
-        horizon = cleaned.get('horizon_years')
-
-        if income is not None and expenses is not None and income <= expenses:
-            self.add_error('monthly_income', 'Доход должен быть больше расходов.')
-
-        if (
-            income is not None
-            and expenses is not None
-            and rent is not None
-            and utilities is not None
-            and income > expenses
-            and rent + utilities > income - expenses
-        ):
-            self.add_error(
-                'monthly_rent',
-                'Доход минус расходы не покрывает аренду и коммунальные платежи.',
-            )
-
-        if rent is not None and rent <= 0:
-            self.add_error('monthly_rent', 'Аренда должна быть больше нуля.')
-
-        if horizon is not None and not 1 <= horizon <= 40:
-            self.add_error('horizon_years', 'Горизонт должен быть от 1 до 40 лет.')
-
-        return cleaned
