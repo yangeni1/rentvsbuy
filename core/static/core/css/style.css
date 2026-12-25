@@ -205,6 +205,14 @@ h1 {
     color: var(--apple-blue);
 }
 
+.btn-outline-primary:hover,
+.btn-outline-primary:focus,
+.btn-outline-primary:active {
+    background: var(--apple-blue);
+    border-color: var(--apple-blue);
+    color: #fff;
+}
+
 .table {
     --bs-table-bg: transparent;
     color: var(--apple-ink);
