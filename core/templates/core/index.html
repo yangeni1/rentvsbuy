@@ -1,0 +1,93 @@
+{% extends 'core/base.html' %}
+
+{% block title %}RentVsBuy: аренда или ипотека{% endblock %}
+
+{% block content %}
+<div class="row g-4 align-items-start">
+    <div class="col-lg-8">
+        <div class="mb-4">
+            <h1 class="h2 mb-2">Аренда или покупка квартиры в ипотеку</h1>
+            <p class="lead text-secondary mb-0">
+                Введите параметры квартиры, кредита, аренды и семейного бюджета. Сервис построит два денежных потока,
+                посчитает чистое состояние к выбранному горизонту и покажет, когда покупка начинает выигрывать.
+            </p>
+        </div>
+
+        <form method="post" novalidate>
+            {% csrf_token %}
+
+            <section class="card mb-4">
+                <div class="card-header bg-white fw-semibold">1. Объект недвижимости</div>
+                <div class="card-body">
+                    <div class="row">
+                        {% include 'core/_form_fields.html' with form=property_form %}
+                    </div>
+                </div>
+            </section>
+
+            <section class="card mb-4">
+                <div class="card-header bg-white fw-semibold">2. Ипотека</div>
+                <div class="card-body">
+                    <div class="row">
+                        {% include 'core/_form_fields.html' with form=mortgage_form %}
+                    </div>
+                </div>
+            </section>
+
+            <section class="card mb-4">
+                <div class="card-header bg-white fw-semibold">3. Аренда, доход и расходы</div>
+                <div class="card-body">
+                    <div class="row">
+                        {% include 'core/_form_fields.html' with form=rent_form %}
+                    </div>
+                </div>
+            </section>
+
+            <div class="d-flex flex-column flex-sm-row align-items-sm-center gap-3 mb-4">
+                <button type="submit" class="btn btn-primary btn-lg px-4">Рассчитать сценарий</button>
+                <span class="text-secondary small">Расчёт занимает несколько секунд и сохраняется в истории.</span>
+            </div>
+        </form>
+    </div>
+
+    <aside class="col-lg-4">
+        <div class="card mb-3 border-0 bg-light">
+            <div class="card-body">
+                <h2 class="h5">Что вы получите</h2>
+                <ul class="mb-0 ps-3">
+                    <li>ежемесячный платёж и его долю в доходе;</li>
+                    <li>точку безубыточности покупки;</li>
+                    <li>чистое состояние покупки и аренды к горизонту;</li>
+                    <li>максимальную цену при комфортной нагрузке;</li>
+                    <li>таблицу чувствительности к ставке и сроку.</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="card mb-3">
+            <div class="card-body">
+                <h2 class="h5">Как устроен расчёт</h2>
+                <p class="small text-secondary">
+                    Покупка: взнос, аннуитет, налог на имущество, содержание, коммунальные платежи и рост цены квартиры.
+                    Аренда: ежемесячная плата с ростом и коммунальные платежи. Свободные деньги в обоих сценариях
+                    инвестируются под заданную доходность. Взнос и расходы на сделку при аренде остаются в портфеле.
+                </p>
+                <p class="small mb-0">
+                    Доход влияет на доступность платежа и на то, сколько денег остаётся инвестировать. При нагрузке выше
+                    50% сервис рекомендует не покупать сейчас.
+                </p>
+            </div>
+        </div>
+
+        <div class="card border-0 bg-light">
+            <div class="card-body">
+                <h2 class="h5">Что меняет результат</h2>
+                <p class="small mb-0">
+                    Горизонт, ставка по ипотеке, рост аренды, рост цены квартиры и доход. После расчёта измените
+                    доход на минус 20% или горизонт с 15 до 30 лет и запустите расчёт заново, чтобы увидеть разницу.
+                </p>
+            </div>
+        </div>
+    </aside>
+</div>
+{% endblock %}

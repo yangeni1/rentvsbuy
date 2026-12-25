@@ -1,0 +1,166 @@
+{% extends 'core/base.html' %}
+{% load formatting %}
+
+{% block title %}История расчётов{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-start gap-3 mb-4">
+    <div>
+        <h1 class="h2 mb-1">История расчётов</h1>
+        <p class="text-secondary mb-0">Сохранённые сценарии можно фильтровать по городу и рекомендации, сортировать по выгоде и платежу.</p>
+    </div>
+    <a class="btn btn-primary" href="{% url 'core:index' %}">Новый расчёт</a>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label" for="city">Город</label>
+                <select class="form-select" id="city" name="city">
+                    <option value="">Все города</option>
+                    {% for city in cities %}
+                        <option value="{{ city }}" {% if city == selected_city %}selected{% endif %}>{{ city }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label" for="recommendation">Рекомендация</label>
+                <select class="form-select" id="recommendation" name="recommendation">
+                    <option value="">Все рекомендации</option>
+                    {% for item in recommendations %}
+                        <option value="{{ item }}" {% if item == selected_recommendation %}selected{% endif %}>{{ item }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label" for="sort">Сортировка</label>
+                <select class="form-select" id="sort" name="sort">
+                    <option value="-created_at" {% if selected_sort == '-created_at' %}selected{% endif %}>Сначала новые</option>
+                    <option value="created_at" {% if selected_sort == 'created_at' %}selected{% endif %}>Сначала старые</option>
+                    <option value="-difference" {% if selected_sort == '-difference' %}selected{% endif %}>Выгода покупки: больше</option>
+                    <option value="difference" {% if selected_sort == 'difference' %}selected{% endif %}>Выгода покупки: меньше</option>
+                    <option value="-monthly_payment" {% if selected_sort == '-monthly_payment' %}selected{% endif %}>Платёж: больше</option>
+                    <option value="monthly_payment" {% if selected_sort == 'monthly_payment' %}selected{% endif %}>Платёж: меньше</option>
+                </select>
+            </div>
+            <div class="col-md-2 d-grid">
+                <button type="submit" class="btn btn-outline-primary">Применить</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card h-100 metric-card">
+            <div class="card-body">
+                <div class="text-secondary small">Расчётов найдено</div>
+                <div class="h4 mb-0">{{ stats.total }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100 metric-card">
+            <div class="card-body">
+                <div class="text-secondary small">Средняя разница</div>
+                <div class="h4 mb-0">{{ stats.average_difference|signed_money }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100 metric-card">
+            <div class="card-body">
+                <div class="text-secondary small">Средний платёж</div>
+                <div class="h4 mb-0">{{ stats.average_payment|money }}</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if recommendation_counts %}
+    <div class="d-flex flex-wrap gap-2 mb-3">
+        {% for item in recommendation_counts %}
+            <span class="badge rounded-pill text-bg-light border text-dark fw-normal py-2 px-3">
+                {{ item.recommendation }}: {{ item.total }}
+            </span>
+        {% endfor %}
+    </div>
+{% endif %}
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+            <tr>
+                <th>Дата</th>
+                <th>Объект</th>
+                <th class="text-end">Платёж</th>
+                <th class="text-end">Нагрузка</th>
+                <th class="text-end">Безубыточность</th>
+                <th class="text-end">Разница</th>
+                <th>Рекомендация</th>
+                <th></th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for calculation in page_obj %}
+                <tr>
+                    <td class="text-nowrap">{{ calculation.created_at|date:"d.m.Y" }}</td>
+                    <td>
+                        <div class="fw-semibold">{{ calculation.mortgage.property.title }}</div>
+                        <div class="small text-secondary">{{ calculation.mortgage.property.city }}</div>
+                    </td>
+                    <td class="text-end text-nowrap">{{ calculation.monthly_payment|money }}</td>
+                    <td class="text-end text-nowrap">{{ calculation.affordability_ratio|percent }}</td>
+                    <td class="text-end text-nowrap">
+                        {% if calculation.break_even_month %}{{ calculation.break_even_month }} мес.{% else %}нет{% endif %}
+                    </td>
+                    <td class="text-end text-nowrap {% if calculation.difference > 0 %}text-success{% else %}text-danger{% endif %}">
+                        {{ calculation.difference|signed_money }}
+                    </td>
+                    <td>
+                        {% if calculation.recommendation == 'Покупать' %}
+                            <span class="badge text-bg-success">{{ calculation.recommendation }}</span>
+                        {% elif calculation.recommendation == 'Арендовать' %}
+                            <span class="badge text-bg-primary">{{ calculation.recommendation }}</span>
+                        {% else %}
+                            <span class="badge text-bg-warning">{{ calculation.recommendation }}</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-end">
+                        <a class="btn btn-sm btn-outline-secondary" href="{% url 'core:result' calculation.pk %}">Открыть</a>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr>
+                    <td colspan="8" class="text-center py-5 text-secondary">
+                        По выбранным фильтрам расчётов нет. <a href="{% url 'core:index' %}">Запустите первый расчёт</a>.
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% if page_obj.has_other_pages %}
+    <nav class="mt-4" aria-label="Страницы истории">
+        <ul class="pagination justify-content-center mb-0">
+            {% if page_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}&city={{ selected_city|urlencode }}&recommendation={{ selected_recommendation|urlencode }}&sort={{ selected_sort|urlencode }}">Назад</a>
+                </li>
+            {% endif %}
+            <li class="page-item disabled">
+                <span class="page-link">Страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}</span>
+            </li>
+            {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.next_page_number }}&city={{ selected_city|urlencode }}&recommendation={{ selected_recommendation|urlencode }}&sort={{ selected_sort|urlencode }}">Вперёд</a>
+                </li>
+            {% endif %}
+        </ul>
+    </nav>
+{% endif %}
+{% endblock %}

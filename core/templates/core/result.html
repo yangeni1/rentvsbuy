@@ -1,0 +1,218 @@
+{% extends 'core/base.html' %}
+{% load formatting %}
+
+{% block title %}Расчёт #{{ calculation.id }}: {{ result.recommendation }}{% endblock %}
+
+{% block plotly %}
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-start gap-3 mb-4">
+    <div>
+        <div class="text-secondary small mb-1">Расчёт #{{ calculation.id }} от {{ calculation.created_at|date:"d.m.Y H:i" }}</div>
+        <h1 class="h2 mb-1">{{ result.inputs.property_title }}, {{ result.inputs.city }}</h1>
+        <p class="text-secondary mb-0">
+            Цена {{ result.inputs.price|money }}, взнос {{ result.inputs.down_payment|money }},
+            ставка {{ result.inputs.annual_rate }}% на {{ result.inputs.term_years }} лет,
+            горизонт {{ result.inputs.horizon_years }} лет.
+        </p>
+    </div>
+    <div class="d-flex gap-2 flex-wrap">
+        <a class="btn btn-outline-secondary" href="{% url 'core:history' %}">История</a>
+        <a class="btn btn-primary" href="{% url 'core:index' %}">Новый расчёт</a>
+    </div>
+</div>
+
+{% if calculation.recommendation == 'Покупать' %}
+    <div class="alert alert-success border-0 shadow-sm mb-4">
+        <div class="d-flex flex-column flex-md-row justify-content-between gap-2">
+            <div>
+                <div class="text-uppercase small fw-semibold opacity-75">Рекомендация</div>
+                <div class="h3 mb-1">Покупать</div>
+                <div>При заданных параметрах покупка выгоднее аренды на горизонте {{ result.inputs.horizon_years }} лет.</div>
+            </div>
+            <div class="text-md-end">
+                <div class="small opacity-75">Выигрыш покупки</div>
+                <div class="h4 mb-0">{{ result.difference|signed_money }}</div>
+            </div>
+        </div>
+    </div>
+{% elif calculation.recommendation == 'Арендовать' %}
+    <div class="alert alert-primary border-0 shadow-sm mb-4">
+        <div class="d-flex flex-column flex-md-row justify-content-between gap-2">
+            <div>
+                <div class="text-uppercase small fw-semibold opacity-75">Рекомендация</div>
+                <div class="h3 mb-1">Арендовать</div>
+                <div>На горизонте {{ result.inputs.horizon_years }} лет аренда с инвестированием свободных денег выгоднее покупки.</div>
+            </div>
+            <div class="text-md-end">
+                <div class="small opacity-75">Выигрыш аренды</div>
+                <div class="h4 mb-0">{{ result.rent_advantage|signed_money }}</div>
+            </div>
+        </div>
+    </div>
+{% else %}
+    <div class="alert alert-warning border-0 shadow-sm mb-4">
+        <div class="text-uppercase small fw-semibold opacity-75">Рекомендация</div>
+        <div class="h3 mb-1">Пока не по карману</div>
+        <div>
+            Платёж с содержанием и коммунальными расходами занимает {{ result.affordability_ratio|percent }} дохода.
+            Уменьшите цену объекта, увеличьте взнос или доход и пересчитайте сценарий.
+        </div>
+    </div>
+{% endif %}
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="card h-100 metric-card">
+            <div class="card-body">
+                <div class="text-secondary small">Платёж по ипотеке</div>
+                <div class="h4 mb-1">{{ result.monthly_payment|money }}</div>
+                <div class="small text-secondary">в месяц, аннуитет</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card h-100 metric-card">
+            <div class="card-body">
+                <div class="text-secondary small">Нагрузка на доход</div>
+                <div class="h4 mb-1">{{ result.affordability_ratio|percent }}</div>
+                <div class="small {% if result.affordability_status == 'Рискованно' %}text-danger{% else %}text-secondary{% endif %}">
+                    {{ result.affordability_status }}
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card h-100 metric-card">
+            <div class="card-body">
+                <div class="text-secondary small">Точка безубыточности</div>
+                {% if result.break_even_month %}
+                    <div class="h4 mb-1">{{ result.break_even_month }} мес.</div>
+                    <div class="small text-secondary">примерно {{ result.break_even_years }} лет</div>
+                {% else %}
+                    <div class="h4 mb-1">Не достигнута</div>
+                    <div class="small text-secondary">за {{ result.inputs.horizon_years }} лет</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card h-100 metric-card">
+            <div class="card-body">
+                <div class="text-secondary small">Разница к горизонту</div>
+                <div class="h4 mb-1">{{ result.difference|signed_money }}</div>
+                <div class="small text-secondary">покупка минус аренда</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-8">
+        <div class="card h-100">
+            <div class="card-header bg-white fw-semibold">Чистое состояние во времени</div>
+            <div class="card-body chart-body">
+                {{ charts.net_worth|safe }}
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card h-100">
+            <div class="card-header bg-white fw-semibold">Итоги сравнения</div>
+            <div class="card-body">
+                <dl class="row mb-0 small">
+                    <dt class="col-7 fw-normal text-secondary">Чистое состояние при покупке</dt>
+                    <dd class="col-5 text-end fw-semibold">{{ result.buy_net_worth|money }}</dd>
+
+                    <dt class="col-7 fw-normal text-secondary">Чистое состояние при аренде</dt>
+                    <dd class="col-5 text-end fw-semibold">{{ result.rent_net_worth|money }}</dd>
+
+                    <dt class="col-7 fw-normal text-secondary">NPV разницы</dt>
+                    <dd class="col-5 text-end">{{ result.npv_difference|signed_money }}</dd>
+
+                    <dt class="col-7 fw-normal text-secondary">Разница в ценах сегодня</dt>
+                    <dd class="col-5 text-end">{{ result.real_difference|signed_money }}</dd>
+
+                    <dt class="col-7 fw-normal text-secondary">Свободные деньги в месяц</dt>
+                    <dd class="col-5 text-end">{{ result.available_cash|signed_money }}</dd>
+
+                    <dt class="col-7 fw-normal text-secondary">Максимальная цена при нагрузке 40%</dt>
+                    <dd class="col-5 text-end">{{ result.max_affordable_price|money }}</dd>
+
+                    <dt class="col-7 fw-normal text-secondary">Резерв покрывает расходы</dt>
+                    <dd class="col-5 text-end">
+                        {{ result.reserve_months }} мес.
+                        {% if result.reserve_months < 3 %}
+                            <span class="badge text-bg-warning ms-1">мало</span>
+                        {% endif %}
+                    </dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header bg-white fw-semibold">Структура платежа в первом месяце</div>
+            <div class="card-body chart-body">
+                {{ charts.cost_structure|safe }}
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header bg-white fw-semibold">Чувствительность к ставке и горизонту</div>
+            <div class="card-body chart-body">
+                {{ charts.sensitivity|safe }}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header bg-white d-flex flex-column flex-md-row justify-content-between gap-2">
+        <span class="fw-semibold">Сетка сценариев: разница «покупка минус аренда»</span>
+        {% if result.sensitivity_summary %}
+            <span class="small text-secondary">
+                Покупка выигрывает в {{ result.sensitivity_summary.buy_wins_cases }} из {{ result.sensitivity_summary.total_cases }} комбинаций.
+                Лучший случай: {{ result.sensitivity_summary.best.horizon_years }} лет при {{ result.sensitivity_summary.best.annual_rate }}% годовых.
+            </span>
+        {% endif %}
+    </div>
+    <div class="table-responsive">
+        <table class="table table-sm table-striped mb-0 align-middle">
+            <thead>
+            <tr>
+                <th>Горизонт, лет</th>
+                <th>Ставка, %</th>
+                <th class="text-end">Разница, ₽</th>
+                <th>Вывод</th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for row in result.sensitivity %}
+                <tr>
+                    <td>{{ row.horizon_years }}</td>
+                    <td>{{ row.annual_rate }}</td>
+                    <td class="text-end {% if row.difference > 0 %}text-success{% else %}text-danger{% endif %}">
+                        {{ row.difference|signed_money }}
+                    </td>
+                    <td>{% if row.difference > 0 %}покупка{% else %}аренда{% endif %}</td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="4" class="text-secondary">Нет данных для сетки сценариев.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<p class="small text-secondary">
+    NPV считается по разнице денежных потоков и терминальной стоимости с дисконтированием под доходность инвестиций
+    {{ result.inputs.investment_return }}%. Разница в ценах сегодня пересчитана с учётом инфляции {{ result.inputs.inflation }}%.
+</p>
+{% endblock %}
