@@ -38,7 +38,7 @@ RentVsBuy сравнивает аренду и покупку жилья в ип
 ## Как запустить проект локально
 
 ```bash
-git clone https://github.com/<username>/rentvsbuy.git
+git clone https://github.com/yangeni1/rentvsbuy.git
 cd rentvsbuy
 python -m venv venv
 ```

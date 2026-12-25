@@ -11,7 +11,7 @@ git init
 git branch -M main
 git add .
 git commit -m "Initial RentVsBuy project"
-git remote add origin https://github.com/<username>/rentvsbuy.git
+git remote add origin https://github.com/yangeni1/rentvsbuy.git
 git push -u origin main
 ```
 
@@ -24,7 +24,7 @@ git push -u origin main
 3. Выполнить:
 
 ```bash
-git clone https://github.com/<username>/rentvsbuy.git
+git clone https://github.com/yangeni1/rentvsbuy.git
 cd rentvsbuy
 python3 -m venv venv
 source venv/bin/activate
