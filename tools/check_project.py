@@ -99,7 +99,8 @@ expected_forms = [forms.PropertyForm, forms.MortgageForm, forms.RentScenarioForm
 check(all(issubclass(form, ModelForm) for form in expected_forms), 'three ModelForm classes are defined')
 check('def clean' in read('core/forms.py'), 'forms contain custom server-side validation')
 check('def clean_down_payment' in read('core/forms.py'), 'down payment validation is present')
-check('add_error' in read('core/forms.py'), 'cross-field validation uses add_error')
+check('def clean' in read('core/models.py'), 'models validate cross-field rules in clean')
+check('CheckConstraint' in read('core/models.py'), 'models declare database constraints')
 
 calculator_source = read('core/services/calculator.py')
 check('django' not in calculator_source.lower(), 'calculator has no Django dependency')
@@ -141,6 +142,8 @@ check("os.environ['SECRET_KEY']" in settings_source, 'SECRET_KEY is read from en
 check("os.environ.get('DEBUG', 'False')" in settings_source, 'DEBUG defaults to False')
 check('ALLOWED_HOSTS' in settings_source and 'os.environ' in settings_source, 'ALLOWED_HOSTS is configured from environment')
 check('STATIC_ROOT' in settings_source, 'STATIC_ROOT is configured')
+check('SECURE_SSL_REDIRECT' in settings_source, 'HTTPS settings are enabled for production')
+check('SESSION_COOKIE_SECURE' in settings_source, 'session cookie is secure in production')
 check('load_dotenv' in settings_source, 'settings load local .env file')
 check('@csrf_exempt' not in read('core/views.py'), 'views do not disable CSRF')
 
