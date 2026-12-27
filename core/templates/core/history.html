@@ -9,7 +9,10 @@
         <h1 class="h2 mb-1">История расчётов</h1>
         <p class="text-secondary mb-0">Сохранённые сценарии можно фильтровать по городу и рекомендации, сортировать по выгоде и платежу.</p>
     </div>
-    <a class="btn btn-primary" href="{% url 'core:index' %}">Новый расчёт</a>
+     <div class="d-flex gap-2">
+         <a class="btn btn-outline-primary" href="{% url 'core:compare' %}">Сравнить расчёты</a>
+         <a class="btn btn-primary" href="{% url 'core:index' %}">Новый расчёт</a>
+     </div>
 </div>
 
 <div class="card mb-4">
@@ -129,7 +132,10 @@
                         {% endif %}
                     </td>
                     <td class="text-end">
-                        <a class="btn btn-sm btn-outline-secondary" href="{% url 'core:result' calculation.pk %}">Открыть</a>
+                         <div class="d-flex gap-1 justify-content-end">
+                             <a class="btn btn-sm btn-outline-secondary" href="{% url 'core:result' calculation.pk %}">Открыть</a>
+                             <a class="btn btn-sm btn-outline-primary" href="{% url 'core:compare' %}?left={{ calculation.pk }}">Сравнить</a>
+                         </div>
                     </td>
                 </tr>
             {% empty %}

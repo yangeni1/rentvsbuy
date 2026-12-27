@@ -1,0 +1,48 @@
+{% extends 'core/base.html' %}
+{% load formatting %}
+
+{% block title %}Сравнение расчётов{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h1 class="h2 mb-1">Сравнение двух расчётов</h1>
+    <p class="text-secondary mb-0">Выберите сценарии, чтобы сопоставить ключевые показатели и разницу между ними.</p>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3 align-items-end">
+            <div class="col-md-5">
+                <label class="form-label" for="id_left">{{ form.left.label }}</label>
+                {{ form.left }}
+            </div>
+            <div class="col-md-5">
+                <label class="form-label" for="id_right">{{ form.right.label }}</label>
+                {{ form.right }}
+            </div>
+            <div class="col-md-2 d-grid">
+                <button class="btn btn-primary" type="submit">Сравнить</button>
+            </div>
+            {% if form.non_field_errors %}<div class="text-danger">{{ form.non_field_errors }}</div>{% endif %}
+        </form>
+    </div>
+</div>
+
+{% if comparison %}
+<div class="card">
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead><tr><th>Метрика</th><th>{{ comparison.left.property.title }}</th><th>{{ comparison.right.property.title }}</th><th>Разница справа − слева</th></tr></thead>
+            <tbody>
+                <tr><th>Платёж по ипотеке</th><td>{{ comparison.left.monthly_payment|money }}</td><td>{{ comparison.right.monthly_payment|money }}</td><td>{{ comparison.payment|signed_money }}</td></tr>
+                <tr><th>Безубыточность</th><td>{% if comparison.left.break_even_month %}{{ comparison.left.break_even_month }} мес.{% else %}нет{% endif %}</td><td>{% if comparison.right.break_even_month %}{{ comparison.right.break_even_month }} мес.{% else %}нет{% endif %}</td><td>{{ comparison.break_even }} мес.</td></tr>
+                <tr><th>Чистое состояние при покупке</th><td>{{ comparison.left.buy_net_worth|money }}</td><td>{{ comparison.right.buy_net_worth|money }}</td><td>{{ comparison.buy_net_worth|signed_money }}</td></tr>
+                <tr><th>Чистое состояние при аренде</th><td>{{ comparison.left.rent_net_worth|money }}</td><td>{{ comparison.right.rent_net_worth|money }}</td><td>{{ comparison.rent_net_worth|signed_money }}</td></tr>
+                <tr><th>NPV разницы</th><td>{{ comparison.left.npv_difference|signed_money }}</td><td>{{ comparison.right.npv_difference|signed_money }}</td><td>{{ comparison.npv|signed_money }}</td></tr>
+                <tr><th>Разница к горизонту</th><td>{{ comparison.left.difference|signed_money }}</td><td>{{ comparison.right.difference|signed_money }}</td><td>{{ comparison.difference|signed_money }}</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

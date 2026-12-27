@@ -3,10 +3,11 @@ from django.db.models import Avg, Count
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
-from .forms import MortgageForm, PropertyForm, RentScenarioForm
+from .forms import CalculationComparisonForm, MortgageForm, PropertyForm, RentScenarioForm
 from .models import Calculation, Property
 from .services.calculator import RentVsBuyCalculator
 from .services.charts import build_charts
+from .services.comparison import compare_calculations
 
 PROPERTY_INITIAL = {
     'title': '2-комнатная у метро',
@@ -172,6 +173,16 @@ def history(request):
         'selected_recommendation': recommendation,
         'selected_sort': sort,
     })
+
+
+def compare(request):
+    form = CalculationComparisonForm(request.GET or None)
+    comparison = None
+    if form.is_valid():
+        left = form.cleaned_data['left']
+        right = form.cleaned_data['right']
+        comparison = compare_calculations(left, right)
+    return render(request, 'core/compare.html', {'form': form, 'comparison': comparison})
 
 
 def about(request):

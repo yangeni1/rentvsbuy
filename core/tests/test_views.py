@@ -135,6 +135,30 @@ class HistoryViewTests(TestCase):
         self.assertContains(response, 'расчётов нет')
 
 
+class CompareViewTests(TestCase):
+    def test_compare_page_shows_metric_differences(self):
+        left = create_calculation(mortgage_overrides={'annual_rate': 10})
+        right = create_calculation(
+            property_overrides={'title': 'Дом за городом'},
+            mortgage_overrides={'annual_rate': 14},
+        )
+        response = self.client.get(reverse('core:compare'), {'left': left.pk, 'right': right.pk})
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Дом за городом')
+        self.assertContains(response, 'NPV разницы')
+        self.assertEqual(response.context['comparison']['left'], left)
+        self.assertEqual(response.context['comparison']['right'], right)
+
+    def test_compare_page_rejects_the_same_calculation(self):
+        calculation = create_calculation()
+        response = self.client.get(
+            reverse('core:compare'),
+            {'left': calculation.pk, 'right': calculation.pk},
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Выберите два разных расчёта.')
+
+
 class AboutViewTests(TestCase):
     def test_about_page(self):
         response = self.client.get(reverse('core:about'))

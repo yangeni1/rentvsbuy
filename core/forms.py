@@ -1,6 +1,6 @@
 from django import forms
 
-from .models import Mortgage, Property, RentScenario
+from .models import Calculation, Mortgage, Property, RentScenario
 
 
 class BootstrapFormMixin:
@@ -98,3 +98,23 @@ class RentScenarioForm(BootstrapFormMixin, forms.ModelForm):
                      'expenses_growth_rate', 'investment_return', 'inflation'):
             self.fields[name].widget.attrs.update({'step': '0.1'})
         self.fields['horizon_years'].widget.attrs.update({'min': '1', 'max': '40'})
+
+
+class CalculationComparisonForm(forms.Form):
+    left = forms.ModelChoiceField(queryset=Calculation.objects.none(), label='Расчёт слева')
+    right = forms.ModelChoiceField(queryset=Calculation.objects.none(), label='Расчёт справа')
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        calculations = Calculation.objects.select_related('mortgage__property').order_by('-created_at')
+        for field in self.fields.values():
+            field.queryset = calculations
+            field.widget.attrs['class'] = 'form-select'
+
+    def clean(self):
+        cleaned_data = super().clean()
+        left = cleaned_data.get('left')
+        right = cleaned_data.get('right')
+        if left and right and left.pk == right.pk:
+            raise forms.ValidationError('Выберите два разных расчёта.')
+        return cleaned_data
