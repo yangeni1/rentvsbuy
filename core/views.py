@@ -1,10 +1,12 @@
 from django.core.paginator import Paginator
 from django.db.models import Avg, Count
+from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
 from .forms import CalculationComparisonForm, MortgageForm, PropertyForm, RentScenarioForm
 from .models import Calculation, Property
+from .services.api import get_calculation_page, serialize_calculation
 from .services.calculator import RentVsBuyCalculator
 from .services.charts import build_charts
 from .services.comparison import compare_calculations
@@ -183,6 +185,25 @@ def compare(request):
         right = form.cleaned_data['right']
         comparison = compare_calculations(left, right)
     return render(request, 'core/compare.html', {'form': form, 'comparison': comparison})
+
+
+def calculation_api_list(request):
+    data = get_calculation_page(
+        city=request.GET.get('city', '').strip(),
+        recommendation=request.GET.get('recommendation', '').strip(),
+        sort=request.GET.get('sort', '-created_at'),
+        page=request.GET.get('page', 1),
+        page_size=request.GET.get('page_size', 10),
+    )
+    return JsonResponse(data)
+
+
+def calculation_api_detail(request, pk):
+    calculation = get_object_or_404(
+        Calculation.objects.select_related('mortgage__property', 'rent_scenario'),
+        pk=pk,
+    )
+    return JsonResponse(serialize_calculation(calculation, include_result=True))
 
 
 def about(request):

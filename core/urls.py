@@ -9,5 +9,7 @@ urlpatterns = [
     path('result/<int:pk>/', views.result, name='result'),
     path('history/', views.history, name='history'),
     path('compare/', views.compare, name='compare'),
+    path('api/calculations/', views.calculation_api_list, name='calculation_api_list'),
+    path('api/calculations/<int:pk>/', views.calculation_api_detail, name='calculation_api_detail'),
     path('about/', views.about, name='about'),
 ]
