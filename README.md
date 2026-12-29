@@ -113,10 +113,11 @@ rentvsbuy/
 │   ├── services/
 │   │   ├── calculator.py    расчёт без зависимостей от Django
 │   │   ├── comparison.py    разница показателей двух расчётов
+│   │   ├── api.py           сериализация для JSON API
 │   │   └── charts.py        графики Plotly
 │   ├── static/core/css/style.css
-│   ├── templates/core/      base, index, result, history, about
-│   ├── tests/               73 теста
+│   ├── templates/core/      base, index, result, history, compare, about
+│   ├── tests/               79 тестов
 │   ├── admin.py
 │   ├── forms.py
 │   ├── models.py
