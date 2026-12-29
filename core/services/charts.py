@@ -29,7 +29,7 @@ def net_worth_chart(result: dict[str, Any]) -> str:
         y=buy,
         mode='lines',
         name='Покупка в ипотеку',
-        line={'color': '#0d6efd', 'width': 3},
+        line={'color': '#1f6f54', 'width': 3},
         hovertemplate='%{y:,.0f} ₽<extra>Покупка</extra>',
     ))
     figure.add_trace(go.Scatter(
@@ -37,7 +37,7 @@ def net_worth_chart(result: dict[str, Any]) -> str:
         y=rent,
         mode='lines',
         name='Аренда + инвестиции',
-        line={'color': '#198754', 'width': 3},
+        line={'color': '#6e6e73', 'width': 3},
         hovertemplate='%{y:,.0f} ₽<extra>Аренда</extra>',
     ))
 
@@ -74,7 +74,7 @@ def cost_structure_chart(result: dict[str, Any]) -> str:
         x=values,
         y=labels,
         orientation='h',
-        marker_color=['#0d6efd', '#6c757d', '#ffc107', '#fd7e14', '#20c997'],
+        marker_color=['#1f6f54', '#6c757d', '#ffc107', '#fd7e14', '#20c997'],
         text=[f'{value:,.0f} ₽' for value in values],
         textposition='outside',
         hovertemplate='%{x:,.0f} ₽<extra>%{y}</extra>',
