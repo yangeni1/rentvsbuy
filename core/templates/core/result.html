@@ -20,6 +20,7 @@
     </div>
     <div class="d-flex gap-2 flex-wrap">
         <a class="btn btn-outline-secondary" href="{% url 'core:history' %}">История</a>
+        <a class="btn btn-outline-secondary" href="{% url 'core:calculation_export' calculation.pk %}">Экспорт CSV</a>
         <a class="btn btn-outline-primary" href="{% url 'core:compare' %}?left={{ calculation.pk }}">Сравнить</a>
         <a class="btn btn-primary" href="{% url 'core:index' %}">Новый расчёт</a>
     </div>
